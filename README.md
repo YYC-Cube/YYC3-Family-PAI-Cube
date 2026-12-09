@@ -139,6 +139,37 @@ Layer 0 (零依赖)          Layer 1 (依赖 core)
 └─────────────────┘
 ```
 
+### 🌳 仓库文件树（真实结构）
+
+```text
+YYC3-Family-PAI-Cube/
+├── packages/  (12)
+│   ├── ai-hub/          @yyc3/ai-hub        AI 集成中心
+│   ├── cli/             @yyc3/cli           智能编程库 CLI
+│   ├── core/            @yyc3/core          核心引擎（npm 真值源 2.0.0）
+│   ├── effects/         @yyc3/effects       特效组件库
+│   ├── emotion/         @yyc3/emotion       情感引擎
+│   ├── i18n-core/       @yyc3/i18n-core     国际化框架
+│   ├── i18n-react/      @yyc3/i18n-react    React 国际化绑定
+│   ├── ide/             @yyc3/ide           IDE 环境 (private · ModelSettings 拆分母本)
+│   ├── mcp-servers/     @yyc3/mcp-servers   MCP 服务器
+│   ├── motion/          @yyc3/motion        动效引擎
+│   ├── plugins/         @yyc3/plugins       插件集合
+│   └── ui/              @yyc3/ui            UI 组件库
+├── server/  (23)        claude-prompts · system-control 拆分母本（registry + handlers×8 + shared，全部 ≤800 行）
+├── docs/  (13)          治理文档（含 mcp-tools.md 工具清单）
+├── docs-site/  (16)     docs.yyc3.top（VitePress）
+├── examples/ · scripts/ · tests/ · public/
+└── pnpm-workspace.yaml · tsconfig.base.json · typedoc.json
+```
+
+### ✂️ 拆分与复用衔接（org 收敛迁移 2026-12）
+
+1. **server 侧**：`system-control.ts` 3569 行单体已拆分为 `server/src/mcp-tools/system-control/`（registry 200 行 + handlers×8（84–434 行）+ shared×2），全部满足 ≤800 行红线；工具清单见 [docs/mcp-tools.md](./docs/mcp-tools.md)。
+2. **ide 侧**：`ModelSettings.tsx` 2758 行已拆分为 `components/model-settings/` 子模块（9 个）+ `hooks/useModelConfig` 状态容器，面板组件可独立复用。
+3. **监听边界**：server 默认绑定 `127.0.0.1`（可经 `YYC3_MCP_HOST` 覆盖）——未鉴权端点收敛至本机边界；私有部署需自行加鉴权层。
+4. **复用**：一切 PAI 线单码以本仓 `server/` + `packages/ide` 为母本；下游消费 `npm:@yyc3/mcp-servers` · `@yyc3/ui` · `@yyc3/core`，发版仅限本仓。
+
 ---
 
 ## 🚀 快速开始
